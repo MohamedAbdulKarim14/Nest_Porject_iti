@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database Container
+  postgres:
+    image: postgres:16-alpine
+    container_name: nest_tasks_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-nestjs}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres123}
+      POSTGRES_DB: ${DB_NAME:-tasks_db}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      # Persist database data
+      - postgres_data:/var/lib/postgresql/data
+      # Optional: Initialize database with a script
+      # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-nestjs}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nest_network
+
+  # Optional: pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: nest_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - nest_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  nest_network:
+    driver: bridge
+
+# Docker Compose Usage:
+# 
+# Start containers:
+#   docker-compose up -d
+#
+# Stop containers:
+#   docker-compose down
+#
+# View logs:
+#   docker-compose logs -f postgres
+#
+# Remove data (WARNING: deletes database):
+#   docker-compose down -v
+#
+# Scale services:
+#   docker-compose up -d --scale postgres=1

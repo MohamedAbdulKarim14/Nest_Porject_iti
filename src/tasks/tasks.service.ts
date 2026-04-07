@@ -1,93 +1,180 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { randomBytes } from 'crypto';
-import { Task } from '../common/interfaces/task.interface';
+import {
+  Injectable,
+  NotFoundException,
+  Logger,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Task } from './entities/task.entity';
 import { TaskStatus } from '../common/enums/task-status.enum';
 import { CreateTaskDto } from '../common/dto/create-task.dto';
+import { UpdateTaskStatusDto } from '../common/dto/update-task-status.dto';
 
 /**
  * TasksService
  * Handles all business logic for task management operations
- * Uses an in-memory array to store tasks (for demo purposes)
+ * Uses TypeORM Repository pattern for database operations
+ * All methods are async and use async/await
  */
 @Injectable()
 export class TasksService {
-  // In-memory storage for tasks
-  private tasks: Task[] = [];
+  private readonly logger = new Logger(TasksService.name);
 
-  // Counter for generating unique sequential IDs
-  private idCounter = 0;
+  constructor(
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
+  ) {}
 
   /**
-   * Retrieve all tasks
-   * @returns Array of all tasks in the system
+   * Retrieve all tasks from the database
+   * @returns Promise<Task[]> - Array of all tasks
    */
-  findAll(): Task[] {
-    return this.tasks;
+  async findAll(): Promise<Task[]> {
+    try {
+      this.logger.debug('Fetching all tasks from database');
+      const tasks = await this.taskRepository.find({
+        order: { createdAt: 'DESC' },
+      });
+      this.logger.debug(`Found ${tasks.length} tasks`);
+      return tasks;
+    } catch (error) {
+      this.logger.error('Failed to fetch all tasks', error);
+      throw new InternalServerErrorException(
+        'Failed to retrieve tasks from database',
+      );
+    }
   }
 
   /**
    * Retrieve a single task by ID
-   * @param id - The unique identifier of the task
-   * @returns The task object if found
+   * @param id - The UUID of the task
+   * @returns Promise<Task> - The task object if found
    * @throws NotFoundException if task does not exist
+   * @throws InternalServerErrorException if database error occurs
    */
-  findOne(id: string): Task {
-    const task = this.tasks.find((t) => t.id === id);
-    if (!task) {
-      throw new NotFoundException(`Task with ID "${id}" not found`);
+  async findOne(id: string): Promise<Task> {
+    try {
+      this.logger.debug(`Fetching task with ID: ${id}`);
+
+      const task = await this.taskRepository.findOne({
+        where: { id },
+      });
+
+      if (!task) {
+        this.logger.warn(`Task not found with ID: ${id}`);
+        throw new NotFoundException(`Task with ID "${id}" not found`);
+      }
+
+      this.logger.debug(`Successfully found task: ${id}`);
+      return task;
+    } catch (error) {
+      // Re-throw NotFoundException as-is
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      this.logger.error(`Failed to find task with ID: ${id}`, error);
+      throw new InternalServerErrorException('Failed to retrieve task');
     }
-    return task;
   }
 
   /**
    * Create a new task
    * @param createTaskDto - Data transfer object containing task details
-   * @returns The newly created task with generated ID
+   * @returns Promise<Task> - The newly created task
+   * @throws InternalServerErrorException if database error occurs
    */
-  create(createTaskDto: CreateTaskDto): Task {
-    // Generate a unique ID using timestamp and counter
-    const id = `task_${Date.now()}_${++this.idCounter}`;
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    try {
+      this.logger.debug(
+        `Creating new task with title: ${createTaskDto.title}`,
+      );
 
-    // Create new task with OPEN status by default
-    const newTask: Task = {
-      id,
-      title: createTaskDto.title,
-      description: createTaskDto.description,
-      status: TaskStatus.OPEN,
-    };
+      // Create new task entity with default OPEN status
+      const newTask = this.taskRepository.create({
+        title: createTaskDto.title,
+        description: createTaskDto.description,
+        status: TaskStatus.OPEN,
+      });
 
-    // Add task to in-memory storage
-    this.tasks.push(newTask);
-    return newTask;
+      // Save to database
+      const savedTask = await this.taskRepository.save(newTask);
+
+      this.logger.log(`Task created successfully with ID: ${savedTask.id}`);
+      return savedTask;
+    } catch (error) {
+      this.logger.error('Failed to create task', error);
+      throw new InternalServerErrorException('Failed to create task');
+    }
   }
 
   /**
    * Update the status of an existing task
-   * @param id - The unique identifier of the task
-   * @param status - The new status for the task
-   * @returns The updated task object
+   * @param id - The UUID of the task
+   * @param updateTaskStatusDto - DTO containing new status
+   * @returns Promise<Task> - The updated task object
    * @throws NotFoundException if task does not exist
+   * @throws InternalServerErrorException if database error occurs
    */
-  updateStatus(id: string, status: TaskStatus): Task {
-    const task = this.findOne(id);
-    task.status = status;
-    return task;
+  async updateStatus(
+    id: string,
+    updateTaskStatusDto: UpdateTaskStatusDto,
+  ): Promise<Task> {
+    try {
+      this.logger.debug(
+        `Updating task ${id} status to: ${updateTaskStatusDto.status}`,
+      );
+
+      // Verify task exists
+      const task = await this.findOne(id);
+
+      // Update the status
+      task.status = updateTaskStatusDto.status;
+
+      // Save updated task to database
+      const updatedTask = await this.taskRepository.save(task);
+
+      this.logger.log(`Task ${id} status updated to: ${updatedTask.status}`);
+      return updatedTask;
+    } catch (error) {
+      // Re-throw NotFoundException as-is
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      this.logger.error(`Failed to update task status for ID: ${id}`, error);
+      throw new InternalServerErrorException('Failed to update task status');
+    }
   }
 
   /**
    * Delete a task by ID
-   * @param id - The unique identifier of the task to delete
-   * @returns The deleted task object
+   * @param id - The UUID of the task to delete
+   * @returns Promise<Task> - The deleted task object
    * @throws NotFoundException if task does not exist
+   * @throws InternalServerErrorException if database error occurs
    */
-  remove(id: string): Task {
-    const taskIndex = this.tasks.findIndex((t) => t.id === id);
-    if (taskIndex === -1) {
-      throw new NotFoundException(`Task with ID "${id}" not found`);
-    }
+  async remove(id: string): Promise<Task> {
+    try {
+      this.logger.debug(`Deleting task with ID: ${id}`);
 
-    // Remove task from array and return it
-    const [deletedTask] = this.tasks.splice(taskIndex, 1);
-    return deletedTask;
+      // Verify task exists and get it before deletion
+      const task = await this.findOne(id);
+
+      // Delete from database
+      await this.taskRepository.remove(task);
+
+      this.logger.log(`Task ${id} deleted successfully`);
+      return task;
+    } catch (error) {
+      // Re-throw NotFoundException as-is
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      this.logger.error(`Failed to delete task with ID: ${id}`, error);
+      throw new InternalServerErrorException('Failed to delete task');
+    }
   }
 }
