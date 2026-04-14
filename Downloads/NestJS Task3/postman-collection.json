@@ -1,0 +1,324 @@
+{
+  "info": {
+    "_postman_id": "nestjs-reviews-coupons-api",
+    "name": "NestJS Reviews & Coupons API",
+    "description": "Complete API collection for Reviews and Coupons modules",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "⭐ REVIEWS",
+      "item": [
+        {
+          "name": "1. Create Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Excellent product! Highly recommended.\",\n  \"productId\": \"550e8400-e29b-41d4-a716-446655440000\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reviews",
+              "host": ["{{base_url}}"],
+              "path": ["reviews"]
+            },
+            "description": "Create a new review for a product (Customer only)"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Reviews by Product (No Auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reviews/product/550e8400-e29b-41d4-a716-446655440000",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "product", "550e8400-e29b-41d4-a716-446655440000"]
+            },
+            "description": "Get all reviews for a specific product (Public endpoint)"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Single Review (No Auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reviews/660e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "660e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Get a specific review by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Get User's Reviews (No Auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reviews/user/550e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "user", "550e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Get all reviews by a specific user"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Update Review (Owner only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Updated review: Product is good but packaging could be better\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/reviews/660e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "660e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Update a review (only review owner can update)"
+          },
+          "response": []
+        },
+        {
+          "name": "6. Delete Review (Owner or Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reviews/660e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["reviews", "660e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Delete a review (owner or admin only)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎫 COUPONS",
+      "item": [
+        {
+          "name": "1. Create Coupon (Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUMMER20\",\n  \"discountPercent\": 20,\n  \"expiresAt\": \"2024-08-31T23:59:59.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/coupons",
+              "host": ["{{base_url}}"],
+              "path": ["coupons"]
+            },
+            "description": "Create a new coupon (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get All Coupons (Admin only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/coupons",
+              "host": ["{{base_url}}"],
+              "path": ["coupons"]
+            },
+            "description": "Get all coupons (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Single Coupon (Admin only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/coupons/770e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["coupons", "770e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Get a specific coupon by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Get Coupon by Code (Admin only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/coupons/code/SUMMER20",
+              "host": ["{{base_url}}"],
+              "path": ["coupons", "code", "SUMMER20"]
+            },
+            "description": "Get coupon by code (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "5. Update Coupon (Admin only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discountPercent\": 25,\n  \"expiresAt\": \"2024-09-30T23:59:59.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/coupons/770e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["coupons", "770e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Update coupon details (Admin only)"
+          },
+          "response": []
+        },
+        {
+          "name": "6. Activate/Deactivate Coupon (Admin only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/coupons/770e8400-e29b-41d4-a716-446655440001/activate",
+              "host": ["{{base_url}}"],
+              "path": ["coupons", "770e8400-e29b-41d4-a716-446655440001", "activate"]
+            },
+            "description": "Activate or deactivate a coupon"
+          },
+          "response": []
+        },
+        {
+          "name": "7. Delete Coupon (Admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/coupons/770e8400-e29b-41d4-a716-446655440001",
+              "host": ["{{base_url}}"],
+              "path": ["coupons", "770e8400-e29b-41d4-a716-446655440001"]
+            },
+            "description": "Delete a coupon (Admin only)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "your_customer_jwt_token_here",
+      "type": "string"
+    },
+    {
+      "key": "admin_jwt_token",
+      "value": "your_admin_jwt_token_here",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "string"
+    },
+    {
+      "key": "review_id",
+      "value": "660e8400-e29b-41d4-a716-446655440001",
+      "type": "string"
+    },
+    {
+      "key": "coupon_id",
+      "value": "770e8400-e29b-41d4-a716-446655440001",
+      "type": "string"
+    }
+  ]
+}
